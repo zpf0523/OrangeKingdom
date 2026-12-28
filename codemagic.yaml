@@ -1,6 +1,6 @@
 workflows:
   build-game:
-    name: Build OrangeIsle IPA
+    name: Build OrangeKingdom IPA
     instance_type: mac_mini_m2
     max_build_duration: 30
     triggering:
@@ -27,11 +27,11 @@ workflows:
         script: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/OrangeIsle.app Payload/
-          zip -r OrangeIsle-unsigned.ipa Payload
+          zip -r OrangeKingdom-unsigned.ipa Payload
       - name: Upload IPA for download
         script: |
-          echo "GAME_TMPFILES: $(curl -s -F 'file=@OrangeIsle-unsigned.ipa' https://tmpfiles.org/api/v1/upload)"
+          echo "GAME_TMPFILES: $(curl -s -F 'file=@OrangeKingdom-unsigned.ipa' https://tmpfiles.org/api/v1/upload)"
           SERVER=$(curl -s https://api.gofile.io/servers | python3 -c "import sys,json; print(json.load(sys.stdin)['data']['servers'][0]['name'])")
-          echo "GAME_GOFILE: $(curl -s -F 'file=@OrangeIsle-unsigned.ipa' https://$SERVER.gofile.io/contents/uploadfile)"
+          echo "GAME_GOFILE: $(curl -s -F 'file=@OrangeKingdom-unsigned.ipa' https://$SERVER.gofile.io/contents/uploadfile)"
     artifacts:
-      - OrangeIsle-unsigned.ipa
+      - OrangeKingdom-unsigned.ipa
