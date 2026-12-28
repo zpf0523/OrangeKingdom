@@ -1,0 +1,37 @@
+workflows:
+  build-game:
+    name: Build OrangeIsle IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install app icon
+        script: |
+          base64 -D -i icon.b64 -o OrangeIsle/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png
+          base64 -D -i cover.b64 -o OrangeIsle/Assets.xcassets/Cover.imageset/Cover.jpg
+      - name: Build game (unsigned)
+        script: |
+          xcodebuild -quiet -project OrangeIsle.xcodeproj -scheme OrangeIsle \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/OrangeIsle.app Payload/
+          zip -r OrangeIsle-unsigned.ipa Payload
+      - name: Upload IPA for download
+        script: |
+          echo "GAME_TMPFILES: $(curl -s -F 'file=@OrangeIsle-unsigned.ipa' https://tmpfiles.org/api/v1/upload)"
+          SERVER=$(curl -s https://api.gofile.io/servers | python3 -c "import sys,json; print(json.load(sys.stdin)['data']['servers'][0]['name'])")
+          echo "GAME_GOFILE: $(curl -s -F 'file=@OrangeIsle-unsigned.ipa' https://$SERVER.gofile.io/contents/uploadfile)"
+    artifacts:
+      - OrangeIsle-unsigned.ipa
